@@ -1,0 +1,19 @@
+# Author: silios <marios.tsalkidis@gmail.com>
+# Date: 2026-12-17
+
+# credentials, and build output (the compiled firmware contains the Wi-Fi password)
+firmware/include/secrets.h
+.pio/
+
+# local notes and private material
+CLAUDE.md
+*.xlsx
+photos/scope/rigol-lan-settings.png
+photos/parts/inductive-sensor-npn.jpg
+# third-party images
+photos/reference/
+
+# junk
+__pycache__/
+*.pyc
+captures/walk/linktest.txt

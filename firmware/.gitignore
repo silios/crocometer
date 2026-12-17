@@ -1,0 +1,4 @@
+# Author: silios <marios.tsalkidis@gmail.com>
+# Date: 2026-12-17
+.pio/
+include/secrets.h
