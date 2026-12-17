@@ -2,7 +2,7 @@
 
 Reverse engineering a cheap walking pad with an oscilloscope and an ESP32. Named after the Croc that was its first user.
 
-**[Read the full story on silios.gr](https://www.silios.gr/?p=3129)**
+**[Read the full story on silios.gr](https://www.silios.gr/2026/12/i-taught-my-dumb-walking-pad-to-count-steps-and-calibrated-it-with-a-croc/)**
 
 A cheap walking pad (ForAll 791 / GymGus) with a remote control and no Bluetooth, turned into one that
 streams its speed and **counts your steps** over Wi-Fi. An ESP32 listens to two wires between the
