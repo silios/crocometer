@@ -116,6 +116,8 @@ against steps counted out loud:
 
 ## The hardware
 
+![Wiring: two 10k/20k dividers into GPIO34 and GPIO35, LM2596S from the ribbon's 8.45 V into the ESP32's USB port](figures/07-wiring.png)
+
 - LOLIN32 Lite (a classic ESP32).
 - Each data wire goes through a 10k / 20k divider, 5 V down to 3.3 V: wire 1 to GPIO34, wire 2 to GPIO35.
 - Power comes from the ribbon's 8.45 V through an LM2596S set to 5 V, into the board's USB port (the Lite has no 5 V pin).

@@ -50,6 +50,8 @@ Slow steps get double-counted sometimes. One person, one pad. At 10 km/h an empt
 
 ## Wiring
 
+![Wiring: two 10k/20k dividers into GPIO34 and GPIO35, LM2596S from the ribbon's 8.45 V into the ESP32's USB port](figures/07-wiring.png)
+
 ```
 wire 1 ----[10k]----+---- GPIO34        wire 2 ----[10k]----+---- GPIO35
                     |                                       |
