@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Scope, recording and figure scripts moved into `tools/`.
 
+### Added
+
+- Walk sessions (start, end, steps, distance, speeds) kept on LittleFS, NTP time (Europe/Athens), HTTP on port 80: live page `/`, `/status`, `/sessions`, `/ack`. Firmware 0.2.0.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
