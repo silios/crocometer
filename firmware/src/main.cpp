@@ -3,6 +3,7 @@
 // Walking pad decoder: prints belt speed and a step count over USB serial and over Wi-Fi.
 //   live output: nc walkpad.local 23
 //   flashing:    OTA_PASSWORD=... pio run -e ota -t upload
+//   live page:   http://walkpad.local/   (sessions, status and acks: see webapi.h and sessions.h)
 //
 // Wire 1 (display -> motor), GPIO34: the speed.
 //   13 bits per frame, one frame every 45.8 ms, 1.5 ms per bit.
@@ -19,6 +20,8 @@
 #include <WiFi.h>
 #include <ArduinoOTA.h>
 #include "secrets.h"
+#include "sessions.h"
+#include "webapi.h"
 
 // Lines to send over Wi-Fi. The decoder (core 1) only drops text in here and never waits.
 QueueHandle_t netLines;
@@ -84,8 +87,8 @@ Wire wire1(34), wire2(35);            // input-only pins, each behind a 10k/20k 
 uint16_t bits = 0;
 int nbits = 0;
 int last = -1, same = 0, shown = -1;
-int speed = 0;                        // last confirmed speed value
-int steps = 0;
+volatile int speed = 0;               // last confirmed speed value (the net task reads it too)
+volatile int steps = 0;
 
 void printState() {
   Line line;
@@ -158,21 +161,29 @@ void netTask(void *) {
   WiFi.setHostname("walkpad");
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) vTaskDelay(pdMS_TO_TICKS(500));
-  Serial.printf("wifi up: %s (walkpad.local)\n", WiFi.localIP().toString().c_str());
+  sessionsBegin();                    // sessions are recorded even while Wi-Fi is down
 
   ArduinoOTA.setHostname("walkpad");
   ArduinoOTA.setPassword(OTA_PASSWORD);
-  ArduinoOTA.begin();
   WiFiServer server(23);
-  server.begin();
   WiFiClient client;
   WiFiServer rawServer(24);
-  rawServer.begin();
   WiFiClient rawClient;
+  bool netUp = false;                 // the servers start once Wi-Fi first connects
 
   for (;;) {
-    if (rawServer.hasClient()) { rawClient.stop(); rawClient = rawServer.available(); }
+    if (!netUp && WiFi.status() == WL_CONNECTED) {
+      netUp = true;
+      Serial.printf("wifi up: %s (walkpad.local)\n", WiFi.localIP().toString().c_str());
+      configTzTime(TZ_ATHENS, "pool.ntp.org", "time.google.com");   // SNTP keeps re-syncing by itself
+      ArduinoOTA.begin();
+      server.begin();
+      rawServer.begin();
+      webBegin();
+    }
+    sessionsTick();
+    if (netUp) http.handleClient();
+    if (netUp && rawServer.hasClient()) { rawClient.stop(); rawClient = rawServer.available(); }
     RawFrame fr;
     while (xQueueReceive(netFrames, &fr, 0)) {
       if (!rawClient.connected()) continue;
@@ -182,8 +193,8 @@ void netTask(void *) {
       out[len++] = '\n';
       rawClient.write((const uint8_t *)out, len);
     }
-    ArduinoOTA.handle();
-    if (server.hasClient()) {
+    if (netUp) ArduinoOTA.handle();
+    if (netUp && server.hasClient()) {
       client.stop();                  // one viewer at a time, the newest wins
       client = server.available();
       client.print("walkpad connected - this line arrived over the air\n");
