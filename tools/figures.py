@@ -4,7 +4,7 @@
 """Draw the blog figures from the real captured edge timings in captures/*.json.
 Writes SVG + PNG (via ImageMagick, if present) into figures/. No scope needed."""
 import json, os, shutil, subprocess, sys
-D = sys.path[0]
+D = os.path.abspath(sys.path[0] + "/..")  # repo root (this script lives in tools/)
 BG, FG, DIM, HDR, SPD = "#0f1117", "#e8e8e8", "#8b93a3", "#7aa2f7", "#f6c945"
 X0, BW = 230, 98          # left margin, pixels per 1.5 ms bit
 W = X0 + 13 * BW + 250

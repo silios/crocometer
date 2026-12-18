@@ -53,7 +53,7 @@ else:
     else:
         sys.exit(f"no '{what}' message in 60 tries")
     print(f"attempt {attempt + 1}: {what}")
-open(f"{sys.path[0]}/captures/{name}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
+open(f"{sys.path[0]}/../captures/{name}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
 # put the scope back the way the other scripts expect it
 w(":CHAN1:DISP ON"); w(":CHAN2:DISP ON"); w(":CHAN1:OFFS 0"); w(":CHAN2:OFFS 0")
 w(":TIM:MAIN:OFFS 0"); w(":TIM:MAIN:SCAL 0.05"); w(":TRIG:MODE EDGE"); w(":TRIG:SWE AUTO"); w(":RUN")

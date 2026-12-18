@@ -17,3 +17,6 @@ photos/reference/
 __pycache__/
 *.pyc
 captures/walk/linktest.txt
+
+# blog post drafts, images and the pre-squash history backup (kept local)
+_publishing/

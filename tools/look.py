@@ -28,5 +28,5 @@ for n in (1, 2):
     sv = sorted(v); m = len(v)
     edges = sum((a > 1.5) != (b > 1.5) for a, b in zip(v, v[1:]))
     print(f"CH{n}: min {sv[0]:6.2f}  p5 {sv[m//20]:6.2f}  median {sv[m//2]:6.2f}  p95 {sv[m*19//20]:6.2f}  max {sv[-1]:6.2f}  crossings@1.5V {edges}")
-open(f"{sys.path[0]}/captures/{name}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
+open(f"{sys.path[0]}/../captures/{name}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
 w(":RUN")

@@ -16,7 +16,7 @@ def block(c):
 GLITCH = 20e-6  # a level must hold this long to count as an edge
 w(":TIM:MAIN:SCAL 0.05"); w(":RUN"); time.sleep(4); w(":STOP"); time.sleep(0.8)
 # screenshot of exactly what is being analysed (scope is stopped here), for the write-up
-open(f"{sys.path[0]}/captures/{sys.argv[1]}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
+open(f"{sys.path[0]}/../captures/{sys.argv[1]}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
 out = {}
 for ch in (1, 2):
     w(f":WAV:SOUR CHAN{ch}"); w(":WAV:MODE RAW"); w(":WAV:FORM BYTE")
@@ -37,5 +37,5 @@ for ch in (1, 2):
     for L, label in ((0, "low"), (1, "high")):
         h = collections.Counter(round((b[0] - a[0]) / 50) * 50 for a, b in zip(edges, edges[1:]) if a[1] == L)
         print(f"  {label:4s} widths (us:count):", dict(sorted(h.items())))
-json.dump(out, open(f"{sys.path[0]}/captures/{sys.argv[1]}.json", "w"))
+json.dump(out, open(f"{sys.path[0]}/../captures/{sys.argv[1]}.json", "w"))
 w(":RUN")

@@ -17,7 +17,7 @@ GLITCH = 100e-6  # the shortest real pulse is ~900 us, so this is safe against m
 w(":CHAN1:DISP OFF"); w(":CHAN2:DISP ON"); w(":TRIG:MODE EDGE"); w(":TRIG:EDG:SOUR CHAN2"); w(":TRIG:SWE AUTO")
 TDIV = float(sys.argv[2]) if len(sys.argv) > 2 else 1
 w(f":TIM:MAIN:SCAL {TDIV:g}"); w(":RUN"); time.sleep(27 if TDIV == 1 else TDIV * 12 + 3); w(":STOP"); time.sleep(1)
-open(f"{sys.path[0]}/captures/{sys.argv[1]}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
+open(f"{sys.path[0]}/../captures/{sys.argv[1]}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
 w(":WAV:SOUR CHAN2"); w(":WAV:MODE RAW"); w(":WAV:FORM BYTE")
 p = [float(x) for x in q(":WAV:PRE?").split(",")]
 npts, dt = int(p[2]), p[4]
@@ -30,7 +30,7 @@ while True:
     i = raw.find(bytes([1 - lvl]) * g, i)
     if i < 0: break
     lvl = 1 - lvl; edges.append((round(i * dt * 1e6), lvl))
-json.dump(edges, open(f"{sys.path[0]}/captures/{sys.argv[1]}.json", "w"))
+json.dump(edges, open(f"{sys.path[0]}/../captures/{sys.argv[1]}.json", "w"))
 # a high longer than 20 ms is the gap between frames
 frames, cur = [], None
 for a, b in zip(edges, edges[1:]):

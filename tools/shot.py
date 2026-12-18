@@ -42,7 +42,7 @@ for attempt in range(25):
 else:
     sys.exit("no clean message in 25 tries")
 print(f"attempt {attempt + 1}: value {value}" + (" (stopped)" if value == 0 else f" = {(value - 9) / 8.1:.1f} km/h"))
-open(f"{sys.path[0]}/captures/{sys.argv[1]}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
+open(f"{sys.path[0]}/../captures/{sys.argv[1]}.png", "wb").write(block(":DISP:DATA? ON,OFF,PNG"))
 # put the scope back the way edges.py expects it
 w(":CHAN2:DISP ON"); w(":CHAN1:OFFS 0"); w(":TIM:MAIN:OFFS 0"); w(":TIM:MAIN:SCAL 0.05")
 w(":TRIG:MODE EDGE"); w(":TRIG:SWE AUTO"); w(":RUN")

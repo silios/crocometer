@@ -6,8 +6,8 @@ One line per message: millis speed_value low_us high_us low_us ...
 usage: record.py name [seconds]"""
 import socket, sys, time, os
 name, secs = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 60
-os.makedirs(f"{sys.path[0]}/captures/walk", exist_ok=True)
-path = f"{sys.path[0]}/captures/walk/{name}.txt"
+os.makedirs(f"{sys.path[0]}/../captures/walk", exist_ok=True)
+path = f"{sys.path[0]}/../captures/walk/{name}.txt"
 s = socket.create_connection(("walkpad.local", 24), timeout=10)
 data, t0 = b"", time.time()
 while time.time() - t0 < secs:
