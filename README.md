@@ -49,6 +49,7 @@ Slow steps get double-counted sometimes. One person, one pad. At 10 km/h an empt
 
 - ESP32 (LOLIN32 Lite), Arduino framework, PlatformIO
 - LM2596S buck converter from the pad's 8.45 V rail, two 10k/20k voltage dividers
+- LittleFS for the walk log, NTP for the clock, a plain HTTP server on the ESP32 (no cloud)
 - Python 3 (standard library only) for capture and analysis, Rigol DS1054Z over LAN
 - ImageMagick, only to render the figures as PNG
 
@@ -75,9 +76,30 @@ ribbon + (8.45 V) ---- LM2596S set to 5.0 V ---- ESP32 USB port
 5. Watch it: `nc walkpad.local 23` (speed and steps) or `pio device monitor`.
 6. Later updates go over the air: `OTA_PASSWORD=yourpassword pio run -e ota -t upload`
 
-Open `http://walkpad.local/` for a live page (speed, steps, distance, today's totals). Finished walks are kept on the ESP32 and listed at `/sessions`; `POST /ack?id=N` marks one as handed over.
+## Walks and the live page
 
-![The live page on a desktop, mid-walk](figures/08-live-page-desktop.png)
+Open `http://walkpad.local/` for a live page: speed, a 10 minute graph, this walk's steps, distance and cadence,
+today's totals, and a history of past walks you can expand and export as JSON or CSV.
+
+The ESP32 keeps every walk as a small record (start, end, steps, distance, average and top speed):
+
+- A walk starts when the belt starts and ends 60 s after it stops. Walks under 30 s or without steps are dropped.
+- The running walk is saved every 60 s, so pulling the plug loses at most the last minute.
+- The clock comes from NTP (Europe/Athens for display, UTC in the records). Without it a walk is marked `time_ok: false`.
+- The last 500 walks are kept, oldest already-handed-over ones dropped first.
+
+HTTP API on port 80, no login, meant for the home network only:
+
+| Request | What it does |
+|---------|--------------|
+| `GET /` | the live page |
+| `GET /status` | live state, speed, the running walk and today's totals (JSON) |
+| `GET /sessions` | finished walks not handed over yet; `?all=1` lists every stored walk |
+| `POST /ack?id=N` | mark walk N as handed over (a comma list works: `id=1,2`) |
+| `POST /unack?id=N` | offer walk N again |
+| `POST /reset` | drop the walk in progress and start from zero |
+
+![The live page on a desktop](figures/08-live-page-desktop.png)
 
 <img src="figures/09-live-page-mobile.png" alt="The live page on a phone" width="320">
 
@@ -88,11 +110,12 @@ The scope scripts read the oscilloscope's address from `SCOPE_IP`, e.g. `SCOPE_I
 ## What's in here
 
 - `REPORT.md` - the full story: protocol, experiments, wrong turns, results
-- `firmware/` - the ESP32 code
+- `firmware/` - the ESP32 code: the decoder, the walk log (`sessions.h`) and the HTTP API (`webapi.h`)
+- `web/` - the live page the ESP32 serves, built into the firmware by `firmware/embed_page.py`
+- `tools/` - scope capture, recording and figure scripts
 - `captures/` - raw captures and scope screenshots, including the walks above
 - `figures/` - explainer images
 - `photos/` - the pad and its boards
-- `*.py` - scope capture, recording and figure scripts
 
 ## Credits
 

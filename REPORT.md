@@ -124,6 +124,17 @@ against steps counted out loud:
 
 The firmware decodes on one core and does Wi-Fi on the other, so the network can't disturb the pulse timing.
 
+## Walks, the clock and the live page (firmware 0.2.0)
+
+Counting steps is only useful if the walks are kept, so the net core also records them. `sessions.h` watches the
+decoder's speed and step counter (read only, so the pulse timing is untouched): a walk starts when the belt runs and
+ends 60 s after it stops, walks under 30 s or with no steps are dropped, and the running walk is checkpointed to
+flash every 60 s so a power cut loses at most a minute. Records are one JSON line each in LittleFS, newest last, capped
+at 500. Times are UTC epoch seconds from NTP; a walk that happens before the clock syncs is flagged `time_ok: false`.
+`webapi.h` serves the page and a small HTTP API (see the README); `web/index.html` is copied into the firmware at
+build time. In a real test a walk was recorded (150 steps, 97 m), and a walk cut short by pulling the plug came back after the
+reboot, up to its last checkpoint.
+
 ## Known limitations
 
 - **Slow walking overcounts.** At 2 km/h the cadence is detected correctly (1.37 Hz), but a slow step has a second bump
@@ -148,6 +159,8 @@ the ribbon and mains before you connect a scope, a laptop or anything else.
 | `tools/wire2.py` | longer scope recording of wire 2 |
 | `tools/shot.py`, `tools/shot2.py` | the scope screenshots, triggered and checked before saving |
 | `tools/record.py` | record raw wire 2 messages from the ESP32 over Wi-Fi |
+| `firmware/src/sessions.h`, `firmware/src/webapi.h` | the walk log and the HTTP API |
+| `web/index.html`, `firmware/embed_page.py` | the live page and the build step that embeds it |
 | `tools/figures.py` | redraw figures 01, 02, 03 and 06 from the captures (04 and 05 are cropped scope screenshots) |
 | `captures/*.json` | edge timings from the scope experiments |
 | `captures/walk/*.txt` | walking recordings, one message per line: `millis speed_value low_us high_us low_us ...` |
