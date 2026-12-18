@@ -71,9 +71,9 @@ ribbon + (8.45 V) ---- LM2596S set to 5.0 V ---- ESP32 USB port
 5. Watch it: `nc walkpad.local 23` (speed and steps) or `pio device monitor`.
 6. Later updates go over the air: `OTA_PASSWORD=yourpassword pio run -e ota -t upload`
 
-Raw wire 2 messages stream on port 24: `python3 record.py my_walk 60`.
+Raw wire 2 messages stream on port 24: `python3 tools/record.py my_walk 60`.
 
-The scope scripts read the oscilloscope's address from `SCOPE_IP`, e.g. `SCOPE_IP=192.168.1.100 python3 look.py test`.
+The scope scripts read the oscilloscope's address from `SCOPE_IP`, e.g. `SCOPE_IP=192.168.1.100 python3 tools/look.py test`.
 
 ## What's in here
 

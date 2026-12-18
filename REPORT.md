@@ -144,10 +144,10 @@ the ribbon and mains before you connect a scope, a laptop or anything else.
 
 | File | What it does |
 |------|--------------|
-| `look.py`, `edges.py` | capture both wires from the scope, pulse-width histograms |
-| `wire2.py` | longer scope recording of wire 2 |
-| `shot.py`, `shot2.py` | the scope screenshots, triggered and checked before saving |
-| `record.py` | record raw wire 2 messages from the ESP32 over Wi-Fi |
-| `figures.py` | redraw figures 01, 02, 03 and 06 from the captures (04 and 05 are cropped scope screenshots) |
+| `tools/look.py`, `tools/edges.py` | capture both wires from the scope, pulse-width histograms |
+| `tools/wire2.py` | longer scope recording of wire 2 |
+| `tools/shot.py`, `tools/shot2.py` | the scope screenshots, triggered and checked before saving |
+| `tools/record.py` | record raw wire 2 messages from the ESP32 over Wi-Fi |
+| `tools/figures.py` | redraw figures 01, 02, 03 and 06 from the captures (04 and 05 are cropped scope screenshots) |
 | `captures/*.json` | edge timings from the scope experiments |
 | `captures/walk/*.txt` | walking recordings, one message per line: `millis speed_value low_us high_us low_us ...` |
