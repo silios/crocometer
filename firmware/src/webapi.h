@@ -5,7 +5,7 @@
 //   GET  /status         live state as JSON, CORS open so the page also works from a local file
 //   GET  /sessions       JSON array of finished sessions that are not synced yet
 //   GET  /sessions?all=1 every stored session, synced or not (history and export)
-//   POST /reset?what=session|all  drop the running session / erase the whole history
+//   POST /reset         drop the running session without saving it (start counting from zero)
 //   POST /unack?id=N     the opposite: offer session N again (for testing the phone's duplicate guard)
 //   POST /ack?id=N       mark session N synced; a comma list works too: /ack?id=1,2,3
 #pragma once
@@ -86,15 +86,13 @@ void handleSync(bool synced) {
   http.send(200, "application/json", out);
 }
 
-// Reset from the page. `session` drops the running session without saving it (the id is
-// not reused). `all` also erases the stored history; the id counter is kept so ids stay unique.
+// Reset the current walk from the page or the app: the running session is dropped without being
+// saved (its id is not reused). If the belt is still running, a new session starts at once.
+// Finished walks are never touched: Health Connect and the pad's own log keep them.
 void handleReset() {
   if (http.method() != HTTP_POST) { http.send(405, "text/plain", "POST only\n"); return; }
-  String what = http.arg("what");
-  if (what != "session" && what != "all") { http.send(400, "text/plain", "what=session|all\n"); return; }
   open_ = false;
   if (fsOk) LittleFS.remove(CURRENT_FILE);
-  if (what == "all" && fsOk) { LittleFS.remove(SESSIONS_FILE); todayDirty = true; }
   http.sendHeader("Access-Control-Allow-Origin", "*");
   http.send(200, "application/json", "{\"ok\":true}");
 }

@@ -90,8 +90,7 @@
 
 <h2>Reset</h2>
 <div class="bar">
-  <button id="rsSession" class="danger" type="button">Discard running session</button>
-  <button id="rsAll" class="danger" type="button">Erase all history</button>
+  <button id="rsSession" class="danger" type="button">Reset current walk</button>
 </div>
 
 <footer id="foot"></footer>
@@ -238,15 +237,11 @@ $('exCsv').onclick = () => {
   download(`walkpad-sessions-${day()}.csv`, 'text/csv', [cols, ...rows].map(r => r.join(',')).join('\n') + '\n');
 };
 
-async function reset(what) {
-  if (!DEMO) await fetch('/reset?what=' + what, { method:'POST' });
+async function reset() {
+  if (!DEMO) await fetch('/reset', { method:'POST' });
   lastCount = -1; await loadHistory();
 }
-$('rsSession').onclick = () => { if (confirm('Discard the running session without saving it?')) reset('session'); };
-$('rsAll').onclick = () => {
-  if (confirm('Erase ALL stored sessions from the walking pad? Export them first if you want to keep them.') &&
-      confirm('Really erase everything? This cannot be undone.')) reset('all');
-};
+$('rsSession').onclick = () => { if (confirm('Drop the current walk without saving it and start from zero?')) reset(); };
 
 async function poll() {
   try {

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Scope, recording and figure scripts moved into `tools/`.
+- `POST /reset` now only drops the walk in progress, and the page's button is "Reset current walk". The erase-everything option is gone: finished walks are never deleted from the pad.
 
 ### Added
 
