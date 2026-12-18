@@ -20,3 +20,8 @@ captures/walk/linktest.txt
 
 # blog post drafts, images and the pre-squash history backup (kept local)
 _publishing/
+
+# copied from ../web/index.html by embed_page.py at build time
+firmware/src/index.html
+# private task brief, not part of the public repo
+TASK-mobile-sync.md
