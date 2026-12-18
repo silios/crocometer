@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Android app in `app/` (Flutter, app version 1.1.0): live tab with speed graph and totals, history with JSON and CSV export, and a Sync button that copies walks into Health Connect without duplicates.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added

@@ -103,6 +103,12 @@ HTTP API on port 80, no login, meant for the home network only:
 
 <img src="figures/09-live-page-mobile.png" alt="The live page on a phone" width="320">
 
+## Android app
+
+`app/` is a small Flutter app that puts the whole page in your pocket and copies each finished walk into
+Android Health Connect with one tap: a walking session with its steps and distance, no cloud and no account.
+Syncing the same walk twice never makes a copy. See [app/README.md](app/README.md) for building and installing it.
+
 Raw wire 2 messages stream on port 24: `python3 tools/record.py my_walk 60`.
 
 The scope scripts read the oscilloscope's address from `SCOPE_IP`, e.g. `SCOPE_IP=192.168.1.100 python3 tools/look.py test`.
@@ -111,6 +117,7 @@ The scope scripts read the oscilloscope's address from `SCOPE_IP`, e.g. `SCOPE_I
 
 - `REPORT.md` - the full story: protocol, experiments, wrong turns, results
 - `firmware/` - the ESP32 code: the decoder, the walk log (`sessions.h`) and the HTTP API (`webapi.h`)
+- `app/` - the Android app that copies walks into Health Connect
 - `web/` - the live page the ESP32 serves, built into the firmware by `firmware/embed_page.py`
 - `tools/` - scope capture, recording and figure scripts
 - `captures/` - raw captures and scope screenshots, including the walks above
