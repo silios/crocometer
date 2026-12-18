@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkpad</title>
+<!-- Copyright (c) 2026 Marios Tsalkidis (Silios) / silios.gr -->
+<style>
+  :root { --bg:#0f1115; --card:#181b21; --line:#262a32; --fg:#e8eaed; --dim:#8a919c; --go:#3ddc84; --stop:#8a919c; --warn:#f2b84b; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--fg); font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; padding:24px; max-width:880px; margin:auto; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+  h1 { font-size:20px; font-weight:600; }
+  .pill { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:4px 12px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--stop); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:16px; }
+  .live { display:grid; grid-template-columns:1fr 1.4fr; gap:20px; align-items:end; }
+  .label { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+  .state { font-size:12px; letter-spacing:.06em; text-transform:uppercase; font-weight:600; color:var(--stop); }
+  .big { font-size:88px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+  .unit { font-size:18px; color:var(--dim); font-weight:400; margin-left:6px; }
+  canvas { width:100%; height:120px; display:block; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .grid .card { margin:0; padding:16px; }
+  .val { font-size:28px; font-weight:600; margin-top:6px; font-variant-numeric:tabular-nums; }
+  .val small { font-size:13px; color:var(--dim); font-weight:400; margin-left:4px; }
+  h2 { font-size:15px; font-weight:600; margin:24px 0 10px; }
+  button { font:inherit; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 16px; min-height:44px; cursor:pointer; }
+  button:hover { border-color:var(--dim); }
+  button.danger { color:#ff7b72; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .bar h2 { margin:0; flex:1 1 auto; }
+  .hist { margin-bottom:16px; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
+  summary { list-style:none; cursor:pointer; padding:14px 16px; display:flex; flex-wrap:wrap; gap:4px 16px; align-items:baseline; min-height:44px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"▾"; margin-left:auto; color:var(--dim); }
+  details[open] summary::after { content:"▴"; }
+  .when { font-weight:600; flex:1 1 150px; }
+  .mini { color:var(--dim); font-variant-numeric:tabular-nums; }
+  .mini b { color:var(--fg); font-weight:600; }
+  .more { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px 16px; padding:0 16px 14px; border-top:1px solid var(--line); padding-top:12px; }
+  .more div span { display:block; }
+  .more .k { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+  .empty { color:var(--dim); padding:8px 2px; }
+  .tag { font-size:11px; border:1px solid var(--line); border-radius:999px; padding:1px 8px; color:var(--dim); }
+  footer { font-size:12px; color:var(--dim); margin-top:20px; }
+  @media (max-width:640px){ body{padding:14px} .card{padding:16px} .bar{align-items:stretch} .bar h2{flex-basis:100%} .bar button{flex:1 1 40%} .live{grid-template-columns:1fr} .grid{grid-template-columns:repeat(2,1fr)} .big{font-size:64px} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Walkpad</h1>
+  <div class="pill"><span class="dot" id="dot"></span><span id="conn">connecting…</span></div>
+</header>
+
+<section class="card live">
+  <div>
+    <div class="state" id="state">stopped</div>
+    <div class="big"><span id="speed">0.0</span><span class="unit">km/h</span></div>
+  </div>
+  <div>
+    <div class="label">Speed · last 10 min</div>
+    <canvas id="chart" width="600" height="120"></canvas>
+  </div>
+</section>
+
+<div class="grid">
+  <div class="card"><div class="label">Steps</div><div class="val" id="s_steps">0</div></div>
+  <div class="card"><div class="label">Distance</div><div class="val"><span id="s_dist">0.00</span><small>km</small></div></div>
+  <div class="card"><div class="label">Time</div><div class="val" id="s_time">0:00</div></div>
+  <div class="card"><div class="label">Cadence</div><div class="val"><span id="s_cad">0</span><small>spm</small></div></div>
+</div>
+
+<h2>Today</h2>
+<div class="grid">
+  <div class="card"><div class="label">Steps</div><div class="val" id="t_steps">0</div></div>
+  <div class="card"><div class="label">Distance</div><div class="val"><span id="t_dist">0.00</span><small>km</small></div></div>
+  <div class="card"><div class="label">Walking</div><div class="val" id="t_time">0:00</div></div>
+  <div class="card"><div class="label">Sessions</div><div class="val" id="t_n">0</div></div>
+</div>
+
+<div class="bar">
+  <h2>History</h2>
+  <button id="exJson" type="button">Export JSON</button>
+  <button id="exCsv" type="button">Export CSV</button>
+</div>
+<div class="hist" id="hist"><div class="empty">loading…</div></div>
+
+<h2>Reset</h2>
+<div class="bar">
+  <button id="rsSession" class="danger" type="button">Discard running session</button>
+  <button id="rsAll" class="danger" type="button">Erase all history</button>
+</div>
+
+<footer id="foot"></footer>
+
+<script>
+// Polls /status once per second. Expected JSON:
+// {"state":"running"|"stopped","speed_kmh":3.0,"time_ok":true,"fw":"1.2.0",
+//  "session":{"start":1766000000,"steps":123,"distance_m":456},   // null when idle
+//  "today":{"steps":4000,"distance_m":3000,"seconds":2400,"sessions":2}}
+// Open with ?demo to preview without the pad.
+const DEMO = location.search.includes('demo');
+const $ = id => document.getElementById(id);
+const hist = [];               // [ms, km/h], last 10 min
+const WINDOW = 10 * 60 * 1000;
+let lastSteps = null, lastStepsAt = 0, cadence = 0;
+
+const fmtTime = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${m}:${String(x).padStart(2,'0')}`; };
+const km = m => (m/1000).toFixed(2);
+const n = v => Number(v||0).toLocaleString('en-US');
+
+function draw() {
+  const c = $('chart'), g = c.getContext('2d'), w = c.width, h = c.height, now = Date.now();
+  g.clearRect(0,0,w,h);
+  const max = Math.max(4, ...hist.map(p => p[1]));
+  g.strokeStyle = '#262a32'; g.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { const y = Math.round(h*i/4)+.5; g.beginPath(); g.moveTo(0,y); g.lineTo(w,y); g.stroke(); }
+  if (hist.length < 2) return;
+  const X = t => w - (now - t) / WINDOW * w, Y = v => h - 4 - v / max * (h - 8);
+  g.beginPath(); g.moveTo(X(hist[0][0]), h);
+  hist.forEach(([t,v],i) => { if (i) g.lineTo(X(t), Y(hist[i-1][1])); g.lineTo(X(t), Y(v)); });
+  g.lineTo(X(now), Y(hist[hist.length-1][1])); g.lineTo(X(now), h); g.closePath();
+  g.fillStyle = 'rgba(61,220,132,.15)'; g.fill();
+  g.beginPath(); hist.forEach(([t,v],i) => { if (i) g.lineTo(X(t), Y(hist[i-1][1])); else g.moveTo(X(t), Y(v)); g.lineTo(X(t), Y(v)); });
+  g.lineTo(X(now), Y(hist[hist.length-1][1]));
+  g.strokeStyle = '#3ddc84'; g.lineWidth = 2; g.stroke();
+}
+
+function render(d) {
+  const running = d.state === 'running', now = Date.now(), s = d.session;
+  $('state').textContent = running ? 'walking' : 'stopped';
+  $('state').style.color = running ? 'var(--go)' : 'var(--stop)';
+  $('speed').textContent = (d.speed_kmh || 0).toFixed(1);
+
+  hist.push([now, running ? (d.speed_kmh || 0) : 0]);
+  while (hist.length && now - hist[0][0] > WINDOW) hist.shift();
+
+  const steps = s ? s.steps : 0;
+  if (lastSteps !== null && steps >= lastSteps && now > lastStepsAt) {
+    const inst = (steps - lastSteps) / ((now - lastStepsAt) / 60000);
+    cadence = running ? cadence * 0.8 + inst * 0.2 : 0;
+  }
+  lastSteps = steps; lastStepsAt = now;
+
+  $('s_steps').textContent = n(steps);
+  $('s_dist').textContent = km(s ? s.distance_m : 0);
+  $('s_time').textContent = fmtTime(s && d.time_ok ? now/1000 - s.start : 0);
+  $('s_cad').textContent = Math.round(cadence);
+
+  const t = d.today || {};
+  $('t_steps').textContent = n(t.steps);
+  $('t_dist').textContent = km(t.distance_m || 0);
+  $('t_time').textContent = fmtTime(t.seconds || 0);
+  $('t_n').textContent = n(t.sessions);
+  if (lastCount === -1 || (wasOpen && !s)) { lastCount = 0; loadHistory(); }   // first load, or a walk just finished
+  wasOpen = !!s;
+
+  $('foot').textContent = `firmware ${d.fw || '?'}` + (d.time_ok === false ? ' · clock not synced' : '');
+  draw();
+}
+
+function setConn(ok) {
+  $('dot').style.background = ok ? 'var(--go)' : 'var(--warn)';
+  $('conn').textContent = ok ? 'live' : 'offline';
+}
+
+// Demo data so the page can be previewed without the pad.
+const demo = { t0: Date.now()/1000 - 300, steps: 520, dist: 250 };
+function demoStatus() {
+  const sp = 3.0 + Math.sin(Date.now()/20000) * 0.5;
+  demo.steps += 2; demo.dist += sp / 3.6;
+  return { state:'running', speed_kmh:sp, time_ok:true, fw:'demo',
+    session:{ start:demo.t0, steps:demo.steps, distance_m:demo.dist },
+    today:{ steps:4100 + demo.steps, distance_m:3200 + demo.dist, seconds:2400 + (Date.now()/1000 - demo.t0), sessions:3 } };
+}
+
+// ---- history, export, reset
+let sessions = [];                    // newest first
+let lastCount = -1, wasOpen = false;
+const when = s => s.time_ok ? new Date(s.start*1000).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'time unknown (#' + s.id + ')';
+const stamp = e => e ? new Date(e*1000).toLocaleString() : 'unknown';
+const clock = x => fmtTime(x);
+
+function row(k, v) { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span');
+  a.className = 'k'; a.textContent = k; b.textContent = v; d.append(a, b); return d; }
+
+function renderHistory() {
+  const box = $('hist'); box.textContent = '';
+  if (!sessions.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'No sessions stored yet.'; box.append(e); return; }
+  for (const s of sessions) {
+    const d = document.createElement('details'), sm = document.createElement('summary');
+    const w = document.createElement('span'); w.className = 'when'; w.textContent = when(s);
+    const m = document.createElement('span'); m.className = 'mini';
+    m.innerHTML = '<b></b> steps · <b></b> km · <b></b>';
+    const bs = m.querySelectorAll('b');
+    bs[0].textContent = n(s.steps); bs[1].textContent = km(s.distance_m); bs[2].textContent = clock(s.run_s);
+    sm.append(w, m); d.append(sm);
+    const more = document.createElement('div'); more.className = 'more';
+    more.append(row('Started', stamp(s.time_ok && s.start)), row('Ended', stamp(s.time_ok && s.end)),
+      row('Belt running', clock(s.run_s)), row('Avg speed', s.avg_kmh.toFixed(1) + ' km/h'),
+      row('Max speed', s.max_kmh.toFixed(1) + ' km/h'), row('Distance', Math.round(s.distance_m) + ' m'),
+      row('Cadence', s.run_s ? Math.round(s.steps / s.run_s * 60) + ' spm' : '-'),
+      row('Session id', '#' + s.id), row('Handed to phone', s.synced ? 'yes' : 'not yet'));
+    d.append(more); box.append(d);
+  }
+}
+
+async function loadHistory() {
+  try {
+    const list = DEMO ? demoHistory() : await (await fetch('/sessions?all=1', { cache:'no-store' })).json();
+    sessions = list.sort((a, b) => b.id - a.id);
+    renderHistory();
+  } catch (e) { /* offline, the live pill already says so */ }
+}
+
+function demoHistory() {
+  return [3,2,1].map(i => ({ id:i, start:Date.now()/1000 - i*86400, end:Date.now()/1000 - i*86400 + 1500, steps:2800 + i*130,
+    distance_m:1900 + i*70, avg_kmh:3.0, max_kmh:3.4, time_ok:true, run_s:1500, synced:i > 1 }));
+}
+
+function download(name, type, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const day = () => new Date().toISOString().slice(0, 10);
+$('exJson').onclick = () => download(`walkpad-sessions-${day()}.json`, 'application/json', JSON.stringify(sessions, null, 2) + '\n');
+$('exCsv').onclick = () => {
+  const cols = ['id','start','end','start_iso','end_iso','duration_s','run_s','steps','distance_m','avg_kmh','max_kmh','time_ok','synced'];
+  const iso = (ok, e) => ok && e ? new Date(e*1000).toISOString() : '';
+  const rows = sessions.map(s => [s.id, s.time_ok ? s.start : '', s.time_ok ? s.end : '', iso(s.time_ok, s.start), iso(s.time_ok, s.end),
+    s.time_ok ? s.end - s.start : '', s.run_s, s.steps, s.distance_m, s.avg_kmh, s.max_kmh, s.time_ok, !!s.synced]);
+  download(`walkpad-sessions-${day()}.csv`, 'text/csv', [cols, ...rows].map(r => r.join(',')).join('\n') + '\n');
+};
+
+async function reset(what) {
+  if (!DEMO) await fetch('/reset?what=' + what, { method:'POST' });
+  lastCount = -1; await loadHistory();
+}
+$('rsSession').onclick = () => { if (confirm('Discard the running session without saving it?')) reset('session'); };
+$('rsAll').onclick = () => {
+  if (confirm('Erase ALL stored sessions from the walking pad? Export them first if you want to keep them.') &&
+      confirm('Really erase everything? This cannot be undone.')) reset('all');
+};
+
+async function poll() {
+  try {
+    const d = DEMO ? demoStatus() : await (await fetch('/status', { cache:'no-store' })).json();
+    render(d); setConn(true);
+  } catch (e) { setConn(false); }
+  setTimeout(poll, 1000);
+}
+if (DEMO) for (let i = 600; i > 0; i -= 5) hist.push([Date.now() - i*1000, i > 420 ? 0 : 3 + Math.sin(i/40)*0.5]);
+poll();
+</script>
+</body>
+</html>
+ 
