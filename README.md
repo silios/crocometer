@@ -8,6 +8,10 @@ A cheap walking pad (ForAll 791 / GymGus) with a remote control and no Bluetooth
 streams its speed and **counts your steps** over Wi-Fi. An ESP32 listens to two wires between the
 display board and the motor board. No extra sensors.
 
+![The bench: the opened pad, the scope on the ribbon cable, the ESP32 next to it](photos/bench-lab.jpg)
+
+Both boards talking, on the oscilloscope:
+
 ![Both boards talking, on the oscilloscope](captures/conversation.png)
 
 > **Warning:** there is mains voltage and there are charged capacitors inside these things, and a
@@ -72,6 +76,10 @@ ribbon + (8.45 V) ---- LM2596S set to 5.0 V ---- ESP32 USB port
 6. Later updates go over the air: `OTA_PASSWORD=yourpassword pio run -e ota -t upload`
 
 Open `http://walkpad.local/` for a live page (speed, steps, distance, today's totals). Finished walks are kept on the ESP32 and listed at `/sessions`; `POST /ack?id=N` marks one as handed over.
+
+![The live page on a desktop, mid-walk](figures/08-live-page-desktop.png)
+
+<img src="figures/09-live-page-mobile.png" alt="The live page on a phone" width="320">
 
 Raw wire 2 messages stream on port 24: `python3 tools/record.py my_walk 60`.
 
