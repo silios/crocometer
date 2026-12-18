@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `POST /unack?id=N` offers a synced walk again, for testing the phone's duplicate guard.
 - Walk sessions (start, end, steps, distance, speeds) kept on LittleFS, NTP time (Europe/Athens), HTTP on port 80: live page `/`, `/status`, `/sessions`, `/ack`. Firmware 0.2.0.
 
 ## [0.1.0] - 2026-12-17

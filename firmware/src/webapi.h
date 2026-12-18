@@ -6,6 +6,7 @@
 //   GET  /sessions       JSON array of finished sessions that are not synced yet
 //   GET  /sessions?all=1 every stored session, synced or not (history and export)
 //   POST /reset?what=session|all  drop the running session / erase the whole history
+//   POST /unack?id=N     the opposite: offer session N again (for testing the phone's duplicate guard)
 //   POST /ack?id=N       mark session N synced; a comma list works too: /ack?id=1,2,3
 #pragma once
 #include <WebServer.h>
@@ -65,7 +66,8 @@ void handleSessions() {
   http.sendContent("");               // ends the chunked response
 }
 
-void handleAck() {
+// Shared by /ack and /unack: `synced` is the flag to set.
+void handleSync(bool synced) {
   if (http.method() != HTTP_POST) { http.send(405, "text/plain", "POST only\n"); return; }
   String ids = http.arg("id");
   if (!ids.length()) { http.send(400, "text/plain", "missing id\n"); return; }
@@ -75,7 +77,7 @@ void handleAck() {
     char *end;
     unsigned long id = strtoul(p, &end, 10);
     if (end == p) break;
-    if (ackSession(id)) acked++;
+    if (setSynced(id, synced)) acked++;
     p = (*end == ',') ? end + 1 : end;
     if (end == p && *p) break;
   }
@@ -101,7 +103,8 @@ void webBegin() {
   http.on("/", HTTP_GET, [] { http.send(200, "text/html", pageStart); });
   http.on("/status", HTTP_GET, handleStatus);
   http.on("/sessions", HTTP_GET, handleSessions);
-  http.on("/ack", handleAck);
+  http.on("/ack", [] { handleSync(true); });
+  http.on("/unack", [] { handleSync(false); });
   http.on("/reset", handleReset);
   http.begin();
 }

@@ -166,8 +166,8 @@ void saveFinished(const Session &s) {
   todayDirty = true;
 }
 
-// Marks one session as synced by overwriting the single digit in place. True if it was found.
-bool ackSession(uint32_t id) {
+// Sets one session's synced flag by overwriting the single digit in place. True if it was found.
+bool setSynced(uint32_t id, bool synced) {
   if (!fsOk) return false;
   File f = LittleFS.open(SESSIONS_FILE, "r+");
   if (!f) return false;
@@ -180,7 +180,7 @@ bool ackSession(uint32_t id) {
     const char *p = strstr(line, "\"synced\":");
     if (!p) return false;
     f.seek(at + (p - line) + 9);
-    f.write('1');
+    f.write(synced ? '1' : '0');
     f.close();
     return true;
   }
